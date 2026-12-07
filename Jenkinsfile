@@ -2,9 +2,9 @@ pipeline {
     agent any
 
     environment {
-        PATH+DOCKER = 'C:/Users/DELL/AppData/Local/Programs/DockerDesktop/resources/bin'
-        DOCKER_IMAGE = "devanshisahu/temp-converter-app"
-        CONTAINER_NAME = "jenkins-temp-app"
+        DOCKER_BIN = 'C:\\Users\\DELL\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin'
+        DOCKER_IMAGE = 'devanshisahu/temp-converter-app'
+        CONTAINER_NAME = 'jenkins-temp-app'
     }
 
     stages {
@@ -18,6 +18,7 @@ pipeline {
         stage('2. Python Code Validation') {
             steps {
                 bat '''
+                    set "PATH=%DOCKER_BIN%;%PATH%"
                     docker --version
                     docker run --rm -v "%WORKSPACE%:/app" -w /app python:3.11-slim sh -c "python --version && python -m py_compile app.py && python -c 'import app; assert app.c_to_f(25) == 77.0; assert app.f_to_c(77) == 25.0; assert app.c_to_k(25) == 298.15; print(77.0, 25.0, 298.15)'"
                 '''
@@ -27,6 +28,7 @@ pipeline {
         stage('3. Docker Image Build') {
             steps {
                 bat '''
+                    set "PATH=%DOCKER_BIN%;%PATH%"
                     docker build -t %DOCKER_IMAGE%:%BUILD_NUMBER% -t %DOCKER_IMAGE%:latest .
                     docker images %DOCKER_IMAGE%
                 '''
@@ -41,6 +43,7 @@ pipeline {
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
                     bat '''
+                        set "PATH=%DOCKER_BIN%;%PATH%"
                         echo %DOCKER_PASS%| docker login -u %DOCKER_USER% --password-stdin
                         docker push %DOCKER_IMAGE%:%BUILD_NUMBER%
                         docker push %DOCKER_IMAGE%:latest
@@ -52,6 +55,7 @@ pipeline {
         stage('5. Application Deployment') {
             steps {
                 bat '''
+                    set "PATH=%DOCKER_BIN%;%PATH%"
                     docker rm -f %CONTAINER_NAME% 2>nul
                     docker run -d --name %CONTAINER_NAME% -p 8085:8080 -e APP_USER=devanshi -e APP_ENV=jenkins-prod %DOCKER_IMAGE%:%BUILD_NUMBER%
                 '''
@@ -61,6 +65,7 @@ pipeline {
         stage('6. Build Verification') {
             steps {
                 bat '''
+                    set "PATH=%DOCKER_BIN%;%PATH%"
                     ping -n 5 127.0.0.1 > nul
                     docker ps --filter "name=%CONTAINER_NAME%"
                     docker logs %CONTAINER_NAME%
