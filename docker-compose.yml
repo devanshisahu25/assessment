@@ -1,0 +1,20 @@
+services:
+  web:
+    build: .
+    image: devanshisahu/temp-converter-app:compose
+    container_name: devanshi-temp-web
+    ports:
+      - "8083:8080"
+    environment:
+      - APP_USER=devanshi
+      - APP_ENV=production
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: devanshi-redis-cache
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
