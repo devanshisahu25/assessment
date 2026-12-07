@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
         DOCKER_IMAGE = "devanshisahu/temp-converter-app"
         CONTAINER_NAME = "jenkins-temp-app"
     }
