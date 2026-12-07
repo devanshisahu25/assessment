@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        PATH = "C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
+        PATH+DOCKER = 'C:/Users/DELL/AppData/Local/Programs/DockerDesktop/resources/bin'
         DOCKER_IMAGE = "devanshisahu/temp-converter-app"
         CONTAINER_NAME = "jenkins-temp-app"
     }
@@ -18,6 +18,7 @@ pipeline {
         stage('2. Python Code Validation') {
             steps {
                 bat '''
+                    docker --version
                     docker run --rm -v "%WORKSPACE%:/app" -w /app python:3.11-slim sh -c "python --version && python -m py_compile app.py && python -c 'import app; assert app.c_to_f(25) == 77.0; assert app.f_to_c(77) == 25.0; assert app.c_to_k(25) == 298.15; print(77.0, 25.0, 298.15)'"
                 '''
             }
